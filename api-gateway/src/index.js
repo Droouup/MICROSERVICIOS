@@ -187,16 +187,17 @@ app.get("/api/resumen/matriculas", async (req, res) => {
     const matriculas = matriculasRes.data;
 
     const resumen = matriculas.map((matricula) => {
+      // Comparación con String y usando el _id nativo de Mongo
       const usuario = usuarios.find(
-        (u) => Number(u.id) === Number(matricula.usuarioId)
+        (u) => String(u._id) === String(matricula.usuarioId)
       );
 
       const curso = cursos.find(
-        (c) => Number(c.id) === Number(matricula.cursoId)
+        (c) => String(c._id) === String(matricula.cursoId)
       );
 
       return {
-        idMatricula: matricula.id,
+        idMatricula: matricula._id,
         estudiante: usuario ? usuario.nombre : "Usuario no encontrado",
         curso: curso ? curso.nombre : "Curso no encontrado",
         fecha: matricula.fecha

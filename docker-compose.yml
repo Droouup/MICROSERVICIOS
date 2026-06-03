@@ -1,4 +1,34 @@
 services:
+  # ==========================================
+  # BASES DE DATOS (MongoDB)
+  # ==========================================
+  usuarios-db:
+    image: mongo:latest
+    container_name: usuarios-db
+    ports:
+      - "27017:27017"
+
+  cursos-db:
+    image: mongo:latest
+    container_name: cursos-db
+    ports:
+      - "27018:27017"
+
+  matriculas-db:
+    image: mongo:latest
+    container_name: matriculas-db
+    ports:
+      - "27019:27017"
+
+  profesores-db:
+    image: mongo:latest
+    container_name: profesores-db
+    ports:
+      - "27020:27017"
+
+  # ==========================================
+  # MICROSERVICIOS (Node.js)
+  # ==========================================
   usuarios-service:
     build: ./usuarios-service
     container_name: usuarios-service
@@ -6,7 +36,10 @@ services:
       - "3001:3001"
     environment:
       PORT: 3001
-      
+      MONGO_URI: mongodb://usuarios-db:27017/usuariosdb
+    depends_on:
+      - usuarios-db
+
   cursos-service:
     build: ./cursos-service
     container_name: cursos-service
@@ -14,7 +47,10 @@ services:
       - "3002:3002"
     environment:
       PORT: 3002
-      
+      MONGO_URI: mongodb://cursos-db:27017/cursosdb
+    depends_on:
+      - cursos-db
+
   matriculas-service:
     build: ./matriculas-service
     container_name: matriculas-service
@@ -22,6 +58,9 @@ services:
       - "3003:3003"
     environment:
       PORT: 3003
+      MONGO_URI: mongodb://matriculas-db:27017/matriculasdb
+    depends_on:
+      - matriculas-db
 
   profesores-service:
     build: ./profesores-service
@@ -30,7 +69,13 @@ services:
       - "3004:3004"
     environment:
       PORT: 3004
+      MONGO_URI: mongodb://profesores-db:27017/profesoresdb
+    depends_on:
+      - profesores-db
 
+  # ==========================================
+  # API GATEWAY
+  # ==========================================
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
